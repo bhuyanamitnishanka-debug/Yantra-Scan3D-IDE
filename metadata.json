@@ -1,0 +1,6 @@
+{
+  "name": "Yantra-Scan3D IDE",
+  "description": "Tablet-optimized parametric CAD workspace converting hand-drawn engineering sketches and prompts into 3D assemblies and printable STL files.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -15,13 +15,16 @@ The product is not only a geometry viewer. It is an engineering iteration worksp
 ## Live CAD Workspace Features
 
 - **Sketch capture:** Upload an image, drag in a blueprint, paste from the clipboard, or capture a drawing with a mobile rear camera.
-- **Parametric design:** Edit dimensions and feature parameters through quick controls or a synchronized TypeScript-style CAD script editor.
-- **Interactive 3D viewport:** Rotate, pan, zoom, inspect meshes, use exploded views, toggle wireframe display, and review the build-plate relationship.
-- **Built-in examples:** Explore the Vasuki-Bot MK1, cylindrical pipe flange, and L-type mounting bracket presets.
-- **Dual synthesis paths:** Use a local, deterministic parser for private offline operation or connect multimodal Gemini synthesis through a server endpoint.
-- **STL export:** Export binary STL meshes compatible with Cura, PrusaSlicer, Bambu Studio, and other slicers.
-- **Optional STEP export:** Unlock an evaluation implementation that writes an ASCII ISO-10303-21 STEP document for CAD interoperability.
-- **Printability guidance:** Review mesh volume, estimated weight and print time, overhang warnings, and print-oriented advisories.
+- **Parametric design:** Edit dimensions and feature parameters through quick sliders or a synchronized TypeScript-style CAD script editor.
+- **Interactive 3D viewport:** Rotate, pan, zoom, inspect meshes, animate exploded multi-part assemblies, toggle wireframe display, and review build-plate alignment.
+- **Built-in presets:** Launch directly into the **Pilates Barrel Keychain** (`52 × 30 × 25 mm`, 5-part Non-AMS snap-fit assembly for Bambu Lab A1), **Vasuki-Bot MK1**, **Pipe Flange**, and **Mounting Bracket**.
+- **Dual synthesis paths:** Use a local, deterministic parser for private offline operation or connect multimodal Gemini Vision synthesis through the Express `/api/synthesize` endpoint.
+- **CAD & 3D Print Export Pack:**
+  - **STL export:** Download the complete assembly binary `.STL` or export all color-separated individual component `.STL` files for single-extruder Non-AMS printing.
+  - **ISO-10303-21 AP214 `.STEP` export:** Export multi-body assembly `.STEP` and per-component `.STEP` (`FACETED_BREP`) files for FreeCAD, Fusion 360, Onshape, and Bambu Studio.
+  - **Editable Native CAD Sources:** Export runnable **FreeCAD (`.FCMacro`)** B-Rep Python macros, **CadQuery / TextoCAD (`.py`)** assembly scripts, **OpenSCAD (`.scad`)** parametric sources, and workbench `.cad.js` scripts.
+- **FreeCAD & TextoCAD integration:** Direct links and workflow helpers for opening `.STEP` / `.FCMacro` in [FreeCAD](https://www.freecad.org/download/) or running CadQuery assemblies in [TextoCAD](https://textocad.com/) (`https://textocad.com/api/mcp`).
+- **Printability guidance:** Review signed-triangle mesh volume, bounding box dimensions in millimeters, estimated weight and print time, and FDM clearance advisories.
 - **Print feedback:** Record printer, filament, hardware setup, AI engine, outcome, and notes; export or copy a Markdown report.
 - **Installable PWA:** Install the application on Android, iOS Safari, or desktop and continue working after initial installation with offline assets.
 - **Mobile workflow:** Transfer exported STL files through USB, USB OTG, Quick Share, or WhatsApp Web.
@@ -44,7 +47,7 @@ Interactive Three.js Geometry
 Tuning, Inspection, and Printability Checks
       |
       v
-STL / STEP Export
+STL / STEP / FreeCAD (.FCMacro) / CadQuery (.py) / OpenSCAD (.scad) Export
       |
       v
 Physical Print + Outcome Logging
@@ -71,12 +74,13 @@ Revision and Repeat
 - An Express API accepts multimodal synthesis requests and can call Google Gemini through `@google/genai`.
 - API keys remain server-side and are not distributed in the static GitHub Pages bundle.
 
-### Manufacturing
+### Manufacturing & CAD Interoperability
 
-- Signed-triangle volume calculation supports estimated model weight.
-- STL output is generated through Three.js STL export support.
-- STEP output is implemented as an optional evaluation document workflow for CAD interchange.
-- Print feedback is stored locally and can be exported for review or reporting.
+- Signed-triangle volume calculation and exact millimeter bounding-box reporting support estimated PLA/PETG weight and print duration.
+- Binary `.STL` output supports both complete assemblies and individual color-separated solid bodies for Non-AMS FDM printing (e.g., Bambu Lab A1 with a 0.4 mm nozzle and configurable snap-fit clearance).
+- ASCII ISO-10303-21 AP214 `.STEP` export converts Three.js Y-up meshes into CAD Z-up `FACETED_BREP` closed shells for both complete multi-body assemblies and single components.
+- Editable native source exporters generate runnable FreeCAD B-Rep Python macros (`.FCMacro`), CadQuery / TextoCAD assemblies (`.py`), OpenSCAD scripts (`.scad`), and workbench `.cad.js` specs.
+- Print feedback is stored locally and can be exported as Markdown for review or reporting.
 
 ### Deployment
 
@@ -89,13 +93,17 @@ Revision and Repeat
 
 ```text
 .
-├── src/                  # React application components and CAD logic
-├── public/               # Static PWA assets
-├── server.ts             # Express server and synthesis proxy
-├── vite.config.ts         # Vite, PWA, and GitHub Pages configuration
+├── src/
+│   ├── components/       # Workbench UI, Three.js viewport, CAD Pack & modals
+│   ├── three/            # Parametric 3D assembly builders (barrel, robot, flange, bracket)
+│   ├── utils/            # Parsers and STL / STEP / FreeCAD / CadQuery / OpenSCAD exporters
+│   └── types/            # Shared CAD specs, component metadata, and telemetry types
+├── public/               # Static PWA assets, icons, and investor one-pager
+├── server.ts             # Express server and Gemini Vision /api/synthesize proxy
+├── vite.config.ts        # Vite, PWA, and GitHub Pages configuration
 ├── index.html            # Application entry document
 ├── package.json          # Scripts and dependencies
-└── .github/workflows/     # GitHub Actions build and Pages deployment
+└── .github/workflows/    # GitHub Actions build and Pages deployment
 ```
 
 ## Local Development

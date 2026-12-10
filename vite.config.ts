@@ -19,41 +19,28 @@ export default defineConfig(() => {
           id: base,
           name: 'Yantra-Scan3D IDE',
           short_name: 'YantraCAD',
-          // Keep the remaining manifest settings here.
-          start_url: base,
-          scope: base,
-          // Use `${base}...` for each icon src.
-        },
-        // Keep the existing workbox and devOptions settings here.
-      }),
-        registerType: 'autoUpdate',
-        includeAssets: ['apple-touch-icon.png', 'icon.svg'],
-        manifest: {
-          id: '/',
-          name: 'Yantra-Scan3D IDE',
-          short_name: 'YantraCAD',
           description:
             'Tablet and mobile parametric CAD workspace converting hand-drawn engineering sketches and prompts into 3D assemblies and printable STL files.',
           theme_color: '#070a0f',
           background_color: '#070a0f',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -73,9 +60,7 @@ export default defineConfig(() => {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
             {
@@ -87,9 +72,7 @@ export default defineConfig(() => {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
           ],

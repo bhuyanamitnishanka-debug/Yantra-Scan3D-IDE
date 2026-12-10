@@ -1,126 +1,222 @@
 # Yantra-Scan3D IDE
 
-**Powered by Vasuki-Indicus Core · Bring Your Own Hardware (BYOH) · Open Beta**
+A tablet-, mobile-, and desktop-first parametric CAD workspace for converting engineering sketches and text prompts into interactive 3D assemblies, printable STL models, and design documentation.
 
-> **Core Thesis:** Engineers should be able to move from a hand-drawn concept sketch to a manufactured prototype with dramatically less friction—while preserving the engineering intent, parameters, and print decisions generated along the way.
+**Live application:** https://bhuyanamitnishanka-debug.github.io/Yantra-Scan3D-IDE/
 
-Yantra-Scan3D IDE is a tablet-, mobile-, and desktop-ready parametric CAD workspace and installable Progressive Web App (PWA) that transforms hand-drawn engineering sketches and natural-language prompts into multi-part 3D assemblies, printability checks, and manufacturing-ready `.STL` and `.STEP` files.
+Powered by the Vasuki-Indicus engineering workflow, Yantra-Scan3D combines browser-based geometry, a structured CAD script editor, Three.js visualization, optional multimodal AI synthesis, manufacturing exports, and print-result feedback collection.
 
----
+## Product Overview
 
-## What Works Today (Open Beta)
+Yantra-Scan3D is designed to reduce the distance between an engineering idea and a physical prototype. It starts with a hand sketch or natural-language requirement, interprets the design intent, generates or adjusts parametric geometry, presents the result in a WebGL viewport, and exports a model for a slicer or CAD application.
 
-- **Multi-Modal Sketch Capture (BYOH):**
-  - Tap on mobile to capture sketches directly via smartphone rear camera (`capture="environment"`).
-  - Drag and drop scanned blueprints, upload image files, or paste scanner-mouse captures (`Ctrl+V`) from clipboard.
-  - Switch between three built-in assemblies (`Vasuki-Bot MK1` articulated toy robot, `Cylindrical Pipe Flange`, and `L-Type Mounting Bracket`).
-- **Dual Synthesis Engines (Privacy-First + Multimodal AI):**
-  - **Local Engine (Offline / Zero Upload):** Deterministic parametric parser runs 100% inside browser memory with automatic offline fallback.
-  - **Gemini Vision (Server Proxy):** Extracts millimeter CAD parameters and design rationale from uploaded sketches and prompts via `/api/synthesize` (`@google/genai`), without exposing API keys in browser code.
-- **Live Parametric IDE & Quick Tune Controls:**
-  - Dark-mode monospace script editor synchronized bidirectionally with tactile Quick Tune sliders and the 3D mesh.
-- **Interactive 3D WebGL Viewport (`Three.js`):**
-  - Studio PBR lighting, millimeter build-plate grid, wireframe inspection, exploded assembly slider, signed-triangle volume/weight/time telemetry, and live printability advisories (overhang alerts, thin-wall checks, and print-orientation tips).
-- **Manufacturing Export & Phone-to-Cafe Workflow:**
-  - One-click binary `.STL` export (`Popcorn Mode Auto-Print Dispatch`) compatible with Cura, PrusaSlicer, and Bambu Studio.
-  - Built-in **Print Guide** for transferring `.STL` files from a phone to a print shop or fab-lab PC via USB cable, USB OTG flash drive, Quick Share, or WhatsApp Web.
-  - **Pro Core Unlock (`.STEP`):** Optional local license unlock (`VASUKI-PRO-2026` for evaluation) adding ASCII `ISO-10303-21` `.STEP` export for Fusion 360, SolidWorks, and FreeCAD.
-- **Installable Offline PWA & Print Feedback Log:**
-  - Installable on Android, iOS Safari, and Desktop (`vite-plugin-pwa`), working offline after initial load.
-  - Local print-outcome logging (`Hardware Setup`, `AI Engine`, `Printer`, `Filament`, `Outcome`, and `Notes`) with JSON export and Markdown report copy.
+The product is not only a geometry viewer. It is an engineering iteration workspace where dimensions, script parameters, visual models, manufacturing guidance, and recorded print outcomes remain connected.
 
----
+## Live CAD Workspace Features
 
-## Strategic Vision: From Sketch-to-STL to the Engineering Operating System
+- **Sketch capture:** Upload an image, drag in a blueprint, paste from the clipboard, or capture a drawing with a mobile rear camera.
+- **Parametric design:** Edit dimensions and feature parameters through quick controls or a synchronized TypeScript-style CAD script editor.
+- **Interactive 3D viewport:** Rotate, pan, zoom, inspect meshes, use exploded views, toggle wireframe display, and review the build-plate relationship.
+- **Built-in examples:** Explore the Vasuki-Bot MK1, cylindrical pipe flange, and L-type mounting bracket presets.
+- **Dual synthesis paths:** Use a local, deterministic parser for private offline operation or connect multimodal Gemini synthesis through a server endpoint.
+- **STL export:** Export binary STL meshes compatible with Cura, PrusaSlicer, Bambu Studio, and other slicers.
+- **Optional STEP export:** Unlock an evaluation implementation that writes an ASCII ISO-10303-21 STEP document for CAD interoperability.
+- **Printability guidance:** Review mesh volume, estimated weight and print time, overhang warnings, and print-oriented advisories.
+- **Print feedback:** Record printer, filament, hardware setup, AI engine, outcome, and notes; export or copy a Markdown report.
+- **Installable PWA:** Install the application on Android, iOS Safari, or desktop and continue working after initial installation with offline assets.
+- **Mobile workflow:** Transfer exported STL files through USB, USB OTG, Quick Share, or WhatsApp Web.
 
-### First Principles: Engineering Is Information Compression
-When an engineer draws a sketch on paper, the lines encode far more than geometry—they compress dimensions, material assumptions, tolerances, assembly intent, manufacturing limits, and cost constraints. Traditional CAD tools track geometry, but lose **why** those decisions were made.
+## Engineering Workflow
 
-Today's physical-product workflow fragments context across disconnected steps:
-`Idea → Notebook → Sketch → CAD → Simulation → Review → STL → Printer → Documentation`
+```text
+Sketch or Prompt
+      |
+      v
+Image/Text Interpretation
+      |
+      v
+Parametric Dimensions + Design Rationale
+      |
+      v
+Interactive Three.js Geometry
+      |
+      v
+Tuning, Inspection, and Printability Checks
+      |
+      v
+STL / STEP Export
+      |
+      v
+Physical Print + Outcome Logging
+      |
+      v
+Revision and Repeat
+```
 
-Yantra-Scan3D connects that loop inside one workspace:
-`Sketch + Prompt → Parametric CAD + Rationale → STL/STEP → Physical Print → Feedback & Failure Log → Next Revision`
+## Architecture
 
-### 1. Engineering Memory & "GitHub for Physical Products"
-Software teams rely on Git and GitHub for commit history, branches, and decision trails. Hardware teams frequently lose context across prototypes (*"Which hinge revision printed cleanly in February, and why did V2 fail?"*). Connecting sketches, parameters, exports, and real print outcomes creates searchable **Engineering Memory** across revisions (`V1 → V2 → V3`).
+### Frontend
 
-### 2. The Hidden Asset: Failure Database
-Most tools only save successful models. In manufacturing, **failures carry the highest signal** (`warped`, `cracked`, `weak joint`, `poor tolerance`, `support failure`). Unlike text-only chat AI, **Manufacturing AI** must reason across five physical dimensions:
-1. **Geometry**
-2. **Material**
-3. **Machine**
-4. **Process**
-5. **Physics**
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- Three.js
+- Lucide React icons
+- Vite PWA and Workbox
 
-Logging real print outcomes alongside geometry parameters builds a high-signal dataset bridging digital CAD and physical print reality.
+### AI and Synthesis
 
-### 3. Explainability & the Engineering Intent Graph
-Engineers do not trust black-box geometry. Future iterations pair generated CAD with **Design Reasoning**—capturing the *why* behind every dimension:
-- *Example:* `Hole diameter 8 mm selected for M8 fastener (~120 N load); wall thickness increased above 8 mm for PLA layer strength after prior 6 mm revision cracked.`
+- A browser-side local synthesis engine provides deterministic, zero-upload fallback behavior.
+- An Express API accepts multimodal synthesis requests and can call Google Gemini through `@google/genai`.
+- API keys remain server-side and are not distributed in the static GitHub Pages bundle.
 
-### 4. Beachhead Markets: Robotics & Technical Education
-- **Robotics:** Combines mechanical structure, electronics mounting, rapid iteration, and 3D printing in every build cycle (demonstrated by `Vasuki-Bot MK1`).
-- **Technical Education:** Accelerates engineering and mechatronics students from hand sketches to tunable parametric geometry and physical prints—turning months of CAD friction into immediate visual intuition.
+### Manufacturing
 
-### 5. Workflow Advantage & Five-Layer Moat
-Just as collaborative workflow unlocked adoption for Figma over heavier legacy editors, smoothing the *sketch-to-printed-part* loop drives real engineering usage—compounding into a five-layer moat:
-`Community → Workflow → Validated Print Dataset → Engineering Knowledge Graph → Manufacturing Intelligence`
+- Signed-triangle volume calculation supports estimated model weight.
+- STL output is generated through Three.js STL export support.
+- STEP output is implemented as an optional evaluation document workflow for CAD interchange.
+- Print feedback is stored locally and can be exported for review or reporting.
 
----
+### Deployment
 
-## Product Ladder & Roadmap
+- GitHub Actions builds the Vite application.
+- GitHub Pages serves the production PWA.
+- The Vite base path is selected for `/Yantra-Scan3D-IDE/` when the `GITHUB_PAGES` environment variable is enabled.
+- PWA resources, manifest metadata, icons, and Workbox caching are generated during the build.
 
-### 7-Level Product Ladder
-| Level | Capability |
-| --- | --- |
-| **Level 1** | Sketch Viewer |
-| **Level 2** | Sketch → `.STL` |
-| **Level 3** | Sketch → Parametric CAD |
-| **Level 4** | CAD → Printability Validation |
-| **Level 5** | CAD → Manufacturing Guidance |
-| **Level 6** | Engineering Knowledge Assistant |
-| **Level 7** | Engineering Operating System |
+## Repository Structure
 
-### Three-Layer Strategic Roadmap
-1. **Public Layer (Current Open Beta):** Zero-login tablet/mobile PWA, camera/scanner sketch capture, flagship robot & mechanical presets, `.STL` export, Print Guide, and community feedback capture.
-2. **Professional Layer:** Parametric CAD revision history, `.STEP` export, automated printability validation, BOM/material guidance, and team collaboration.
-3. **Long-Term Layer:** Failure-aware manufacturing dataset, Engineering Intent Graph, domain-tuned manufacturing AI, and full Engineering Operating System.
-
-### Immediate Execution Focus: Evidence Collection
-The primary milestone before expanding scope is real-world validation:
-1. **50 Real Engineers**
-2. **500 Real Sketches**
-3. **100 Real Printed Results**
-
----
-
-## Tech Stack
-
-- **Frontend:** React 19, TypeScript, Tailwind CSS v4, Three.js (`OrbitControls`, `RoomEnvironment`, `STLExporter`), Lucide Icons
-- **PWA & Offline:** `vite-plugin-pwa` (Workbox precaching, Web App Manifest, custom install prompt & iOS Safari guide)
-- **Backend:** Express (`server.ts`) serving Vite middleware in development and static builds in production, plus `/api/synthesize` via `@google/genai`
-
----
+```text
+.
+├── src/                  # React application components and CAD logic
+├── public/               # Static PWA assets
+├── server.ts             # Express server and synthesis proxy
+├── vite.config.ts         # Vite, PWA, and GitHub Pages configuration
+├── index.html            # Application entry document
+├── package.json          # Scripts and dependencies
+└── .github/workflows/     # GitHub Actions build and Pages deployment
+```
 
 ## Local Development
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Configure environment variables (optional—required only for server-side Gemini Vision synthesis; Local Engine works offline without keys):
-   ```bash
-   cp .env.example .env
-   # Set GEMINI_API_KEY in .env
-   ```
-3. Start the development server on port `3000`:
-   ```bash
-   npm run dev
-   ```
-4. Type-check and build for production:
-   ```bash
-   npm run lint
-   npm run build
-   npm start
-   ```
+### Requirements
+
+- Node.js 22 or later
+- npm
+
+### Install
+
+```bash
+npm install --legacy-peer-deps
+```
+
+### Environment Variables
+
+The local synthesis engine works without an API key. For Gemini Vision synthesis, configure the server-side variable:
+
+```bash
+GEMINI_API_KEY=your_api_key
+```
+
+GitHub Pages builds should set:
+
+```bash
+GITHUB_PAGES=true
+```
+
+Optional donation endpoint configuration:
+
+```bash
+VITE_VASUKI_DONATION_ENDPOINT=https://example.com/donate
+```
+
+Do not commit API keys or `.env` files.
+
+### Start the Development Server
+
+```bash
+npm run dev
+```
+
+The application is typically available on port `3000`.
+
+### Available Scripts
+
+```bash
+npm run dev       # Start the development application
+npm run build     # Create the production build in dist/
+npm run preview   # Preview the production build locally
+npm run lint      # Run the TypeScript type checker
+npm start         # Start the Express server entry point
+npm run clean     # Remove generated build/server artifacts
+```
+
+## Building for GitHub Pages
+
+```bash
+GITHUB_PAGES=true npm run build
+```
+
+The build result is written to `dist/`. The GitHub Actions workflow also uploads this directory as the Pages artifact and deploys it to GitHub Pages.
+
+## CAD Developer Notes
+
+### Geometry and Parameters
+
+Keep geometry-generation logic deterministic and separate from presentation code where possible. Changes to dimensions should update:
+
+1. The CAD script or parameter model.
+2. Quick Tune controls.
+3. The generated Three.js mesh.
+4. Exported STL data.
+5. Related volume, weight, and print-time estimates.
+
+### File and Mesh Safety
+
+- Validate dimensions and units before mesh construction.
+- Reject negative dimensions, invalid booleans, NaN values, and unsupported model types.
+- Apply a controlled scale to convert CAD units such as millimeters into Three.js scene units.
+- Verify exported triangle counts and mesh volume after adding new primitives or Boolean operations.
+
+### AI Integration
+
+AI-assisted geometry is untrusted until it passes local validation. Production features should verify:
+
+- Required parameters exist.
+- Units are explicit and consistent.
+- Generated geometry is finite and manifold when possible.
+- The result matches the submitted sketch or prompt.
+- Missing data falls back to safe local defaults.
+
+### PWA and Static Hosting
+
+- Use repository-relative or Vite base-aware asset URLs for GitHub Pages.
+- Test both `/` and `/Yantra-Scan3D-IDE/` URL paths.
+- Update the PWA manifest and Workbox configuration when public asset paths change.
+- Verify that service-worker updates do not serve stale JavaScript after releases.
+
+## Current Scope
+
+Yantra-Scan3D is an open-beta engineering workspace, not a replacement for a full professional solid-modeling kernel. Complex assemblies, exact B-rep tolerance modeling, generative optimization, CAM toolpaths, and certified STEP workflows require dedicated implementation and validation beyond the current browser-focused prototype.
+
+## Product Roadmap
+
+1. **Revision history:** Save named design revisions and compare geometry, parameters, and rationale.
+2. **Manufacturing validation:** Add stronger mesh checks, dimensional tolerances, minimum-wall validation, and material-aware rules.
+3. **STEP and standards:** Improve STEP compatibility and tracked manufacturing metadata.
+4. **Failure dataset:** Correlate print parameters, geometry revisions, materials, printers, and physical outcomes.
+5. **Engineering knowledge graph:** Preserve design decisions and link sketches, reasons, changes, failures, and verified success.
+6. **Team collaboration:** Add shared projects, review workflows, issue tracking, and role-based access.
+
+## Contributing
+
+1. Create a feature branch from `main`.
+2. Keep geometry logic modular and testable.
+3. Update the README and UI documentation for developer-facing or workflow changes.
+4. Run `npm run lint` and `npm run build` before opening a pull request.
+5. Test desktop, tablet, and mobile layouts, as well as PWA installation and offline behavior.
+
+## Security
+
+Never expose Gemini or other provider API keys in browser JavaScript, GitHub Pages environment variables, or committed files. Keep privileged credentials on the Express server or in GitHub Actions secrets.

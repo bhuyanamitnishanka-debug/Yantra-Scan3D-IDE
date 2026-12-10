@@ -61,7 +61,7 @@ async function createServer() {
     const body = (req.body || {}) as SynthesizeBody;
     const promptText = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const imageDataUrl = typeof body.imageDataUrl === "string" ? body.imageDataUrl : null;
-    const currentType = typeof body.currentType === "string" ? body.currentType : "robot";
+    const currentType = typeof body.currentType === "string" ? body.currentType : "barrel";
 
     if (!promptText && !imageDataUrl) {
       res.status(400).json({ error: "Provide an engineering prompt or a sketch image." });
@@ -98,7 +98,7 @@ async function createServer() {
         text: [
           `Analyze the engineering sketch (if provided) and prompt: "${promptText || "Analyze scanned sketch and infer parametric CAD specs"}".`,
           `Current active assembly type: ${currentType}.`,
-          `Choose the closest parametric assembly type among "robot", "flange", or "bracket" and return realistic millimeter CAD dimensions.`,
+          `Choose the closest parametric assembly type among "barrel", "robot", "flange", or "bracket" and return realistic millimeter CAD dimensions.`,
         ].join(" "),
       });
 
@@ -107,7 +107,7 @@ async function createServer() {
         contents: { parts },
         config: {
           systemInstruction:
-            "You are a mechanical CAD parameter extractor. Convert engineering sketches and natural-language prompts into structured JSON parameters for one of three parametric generators: robot (articulated toy robot), flange (cylindrical pipe flange with bolt circle), or bracket (L-type mounting bracket with gusset and mounting bores). Always output valid JSON matching the schema with realistic 3D-printable dimensions in millimeters.",
+            "You are a mechanical CAD parameter extractor. Convert engineering sketches and natural-language prompts into structured JSON parameters for one of four parametric generators: barrel (miniature Pilates barrel keychain with separate base, curved barrel, black top pad, front supports, and horizontal rungs), robot (articulated toy robot), flange (cylindrical pipe flange with bolt circle), or bracket (L-type mounting bracket with gusset and mounting bores). Always output valid JSON matching the schema with realistic 3D-printable dimensions in millimeters.",
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           responseMimeType: "application/json",
           responseSchema: {
@@ -115,7 +115,7 @@ async function createServer() {
             properties: {
               type: {
                 type: Type.STRING,
-                description: 'Must be one of "robot", "flange", or "bracket".',
+                description: 'Must be one of "barrel", "robot", "flange", or "bracket".',
               },
               rationale: {
                 type: Type.STRING,
@@ -123,11 +123,39 @@ async function createServer() {
               },
               chassisColor: {
                 type: Type.STRING,
-                description: "6-digit hex color such as #06b6d4 or #f59e0b.",
+                description: "6-digit hex color such as #b4692e or #06b6d4.",
+              },
+              padColor: {
+                type: Type.STRING,
+                description: "6-digit hex color for barrel separate top cushion such as #181b20.",
               },
               material: {
                 type: Type.STRING,
-                description: 'Recommended filament such as "PLA+ Dual-Tone", "PETG Engineering", or "Carbon-Nylon PA12".',
+                description: 'Recommended filament such as "PLA / PETG (Non-AMS)", "PLA+ Dual-Tone", "PETG Engineering", or "Carbon-Nylon PA12".',
+              },
+              length: {
+                type: Type.NUMBER,
+                description: "Barrel assembled length in mm (40 to 80, default 52).",
+              },
+              baseHeight: {
+                type: Type.NUMBER,
+                description: "Barrel rectangular base thickness in mm (2.5 to 6.0, default 3.8).",
+              },
+              padThickness: {
+                type: Type.NUMBER,
+                description: "Barrel separate top pad thickness in mm (2.0 to 5.0, default 3.0).",
+              },
+              rungCount: {
+                type: Type.INTEGER,
+                description: "Barrel front ladder horizontal rung count (2 to 4, default 3).",
+              },
+              snapClearance: {
+                type: Type.NUMBER,
+                description: "FDM snap-fit mechanical clearance in mm (0.10 to 0.40, default 0.20).",
+              },
+              keyholeDiameter: {
+                type: Type.NUMBER,
+                description: "Barrel reinforced keychain attachment hole diameter in mm (3.0 to 6.5, default 4.2).",
               },
               headScale: {
                 type: Type.NUMBER,
@@ -159,11 +187,11 @@ async function createServer() {
               },
               width: {
                 type: Type.NUMBER,
-                description: "Bracket width in mm (35 to 100).",
+                description: "Bracket width (35 to 100) or Barrel assembled width (22 to 50, default 30) in mm.",
               },
               height: {
                 type: Type.NUMBER,
-                description: "Bracket vertical leg height in mm (30 to 80).",
+                description: "Bracket leg height (30 to 80) or Barrel assembled height (18 to 45, default 25) in mm.",
               },
               depth: {
                 type: Type.NUMBER,
@@ -183,10 +211,30 @@ async function createServer() {
       const parsedJson = JSON.parse(rawText) as Record<string, unknown>;
       const rawType = String(parsedJson.type || currentType).toLowerCase();
       const resolvedType =
-        rawType === "flange" || rawType === "bracket" || rawType === "robot" ? rawType : "robot";
+        rawType === "barrel" || rawType === "flange" || rawType === "bracket" || rawType === "robot"
+          ? rawType
+          : "barrel";
 
       let specs;
-      if (resolvedType === "flange") {
+      if (resolvedType === "barrel") {
+        specs = {
+          type: "barrel",
+          length: clampNumber(parsedJson.length, 40, 80, 52),
+          width: clampNumber(parsedJson.width, 22, 50, 30),
+          height: clampNumber(parsedJson.height, 18, 45, 25),
+          baseHeight: clampNumber(parsedJson.baseHeight, 2.5, 6.0, 3.8),
+          padThickness: clampNumber(parsedJson.padThickness, 2.0, 5.0, 3.0),
+          rungCount: Math.round(clampNumber(parsedJson.rungCount, 2, 4, 3)),
+          snapClearance: clampNumber(parsedJson.snapClearance, 0.1, 0.4, 0.2),
+          keyholeDiameter: clampNumber(parsedJson.keyholeDiameter, 3.0, 6.5, 4.2),
+          chassisColor: normalizeHexColor(parsedJson.chassisColor, "#b4692e"),
+          padColor: normalizeHexColor(parsedJson.padColor, "#181b20"),
+          material:
+            typeof parsedJson.material === "string" && parsedJson.material.trim()
+              ? parsedJson.material.trim()
+              : "PLA / PETG (Non-AMS)",
+        };
+      } else if (resolvedType === "flange") {
         const outerRadius = clampNumber(parsedJson.outerRadius, 28, 80, 46);
         const innerBore = clampNumber(parsedJson.innerBore, 8, Math.max(10, outerRadius - 10), 16);
         specs = {

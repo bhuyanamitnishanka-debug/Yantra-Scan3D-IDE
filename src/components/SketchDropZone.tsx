@@ -13,6 +13,17 @@ interface SketchDropZoneProps {
 }
 
 function PresetBlueprintGlyph({ type }: { type: PartType }) {
+  if (type === "barrel") {
+    return (
+      <svg viewBox="0 0 40 40" className="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="M8 29h24v4H8z" />
+        <path d="M11 29v-5a9 9 0 0 1 18 0v5" />
+        <path d="M12.5 18a9 9 0 0 1 15 0" stroke="#94a3b8" strokeWidth="2.2" />
+        <path d="M30 29V11M34 29V11M30 16h4M30 22h4" />
+        <circle cx="6" cy="31" r="1.5" />
+      </svg>
+    );
+  }
   if (type === "flange") {
     return (
       <svg viewBox="0 0 40 40" className="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -34,7 +45,7 @@ function PresetBlueprintGlyph({ type }: { type: PartType }) {
     );
   }
   return (
-    <svg viewBox="0 0 40 40" className="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg viewBox="0 0 40 40" className="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="1.6">
       <rect x="12" y="8" width="16" height="10" rx="2" />
       <line x1="20" y1="8" x2="20" y2="4" />
       <rect x="10" y="20" width="20" height="12" rx="2" />
@@ -135,15 +146,26 @@ export function SketchDropZone({
           </div>
 
           <div
-            className="flex items-center gap-1.5 shrink-0"
+            className="flex flex-wrap items-center gap-1.5 shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
+            <button
+              type="button"
+              onClick={() => onSelectPreset("barrel")}
+              className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                activeType === "barrel"
+                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                  : "bg-[#151d28] text-slate-300 hover:text-white border border-white/10"
+              }`}
+            >
+              <span>Pilates Barrel</span>
+            </button>
             <button
               type="button"
               onClick={() => onSelectPreset("robot")}
               className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeType === "robot"
-                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
                   : "bg-[#151d28] text-slate-300 hover:text-white border border-white/10"
               }`}
             >

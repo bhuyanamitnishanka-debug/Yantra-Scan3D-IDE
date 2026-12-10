@@ -67,6 +67,118 @@ export function ParametricEditor({
       {/* Optional Quick Tune Parameter Strip */}
       {showQuickSliders && (
         <div className="px-3 py-2.5 border-b border-white/10 bg-[#0d131c] grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
+          {specs.type === "barrel" && (
+            <>
+              <label className="flex flex-col gap-1 text-[11px] text-slate-300">
+                <span className="flex justify-between tabular-nums">
+                  <span>Length</span>
+                  <span className="font-mono text-amber-300">{specs.length}mm</span>
+                </span>
+                <input
+                  type="range"
+                  min={44}
+                  max={68}
+                  value={specs.length}
+                  onChange={(e) =>
+                    onQuickSpecsChange({ ...specs, length: Number(e.target.value) })
+                  }
+                  className="accent-amber-400 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-slate-300">
+                <span className="flex justify-between tabular-nums">
+                  <span>Width</span>
+                  <span className="font-mono text-amber-300">{specs.width}mm</span>
+                </span>
+                <input
+                  type="range"
+                  min={24}
+                  max={42}
+                  value={specs.width}
+                  onChange={(e) =>
+                    onQuickSpecsChange({ ...specs, width: Number(e.target.value) })
+                  }
+                  className="accent-amber-400 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-slate-300">
+                <span className="flex justify-between tabular-nums">
+                  <span>Height</span>
+                  <span className="font-mono text-amber-300">{specs.height}mm</span>
+                </span>
+                <input
+                  type="range"
+                  min={20}
+                  max={36}
+                  value={specs.height}
+                  onChange={(e) =>
+                    onQuickSpecsChange({ ...specs, height: Number(e.target.value) })
+                  }
+                  className="accent-amber-400 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-slate-300">
+                <span className="flex justify-between tabular-nums">
+                  <span>Snap Fit</span>
+                  <span className="font-mono text-cyan-300">{specs.snapClearance.toFixed(2)}mm</span>
+                </span>
+                <input
+                  type="range"
+                  min={10}
+                  max={35}
+                  value={Math.round(specs.snapClearance * 100)}
+                  onChange={(e) =>
+                    onQuickSpecsChange({
+                      ...specs,
+                      snapClearance: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="accent-cyan-400 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-slate-300">
+                <span className="flex justify-between tabular-nums">
+                  <span>Ladder Bars</span>
+                  <span className="font-mono text-cyan-300">{specs.rungCount}</span>
+                </span>
+                <input
+                  type="range"
+                  min={2}
+                  max={4}
+                  value={specs.rungCount}
+                  onChange={(e) =>
+                    onQuickSpecsChange({ ...specs, rungCount: Number(e.target.value) })
+                  }
+                  className="accent-cyan-400 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-slate-300">
+                <span className="flex justify-between tabular-nums">
+                  <span>Keyhole Ø</span>
+                  <span className="font-mono text-cyan-300">{specs.keyholeDiameter.toFixed(1)}mm</span>
+                </span>
+                <input
+                  type="range"
+                  min={30}
+                  max={60}
+                  value={Math.round(specs.keyholeDiameter * 10)}
+                  onChange={(e) =>
+                    onQuickSpecsChange({
+                      ...specs,
+                      keyholeDiameter: Number(e.target.value) / 10,
+                    })
+                  }
+                  className="accent-cyan-400 cursor-pointer"
+                />
+              </label>
+            </>
+          )}
+
           {specs.type === "robot" && (
             <>
               <label className="flex flex-col gap-1 text-[11px] text-slate-300">

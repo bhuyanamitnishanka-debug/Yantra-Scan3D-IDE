@@ -13,9 +13,9 @@ interface PromptBarProps {
 }
 
 const QUICK_PROMPTS = [
+  "Pilates barrel keychain 52x30x25mm with 3 rungs",
   "Gold robot, raise arms 75 degrees, big head",
   "Pipe flange 18mm thick with 8 bolt holes",
-  "Mounting bracket 14mm wall, width 72mm",
 ];
 
 export function PromptBar({
@@ -42,7 +42,7 @@ export function PromptBar({
             type="text"
             value={prompt}
             onChange={(e) => onPromptChange(e.target.value)}
-            placeholder="Describe engineering changes (e.g. 'Raise robot arms 65 degrees, gold color' or '16mm flange 8 holes')..."
+            placeholder="Describe engineering changes (e.g. 'Pilates barrel 52x30x25mm, 4 rungs' or '16mm flange 8 holes')..."
             aria-label="Engineering CAD prompt"
             className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none py-1.5"
           />

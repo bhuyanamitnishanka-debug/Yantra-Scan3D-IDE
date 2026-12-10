@@ -1,6 +1,21 @@
-export type PartType = "robot" | "flange" | "bracket";
+export type PartType = "barrel" | "robot" | "flange" | "bracket";
 
 export type EngineMode = "local" | "gemini";
+
+export interface BarrelSpecs {
+  type: "barrel";
+  length: number;
+  width: number;
+  height: number;
+  baseHeight: number;
+  padThickness: number;
+  rungCount: number;
+  snapClearance: number;
+  keyholeDiameter: number;
+  chassisColor: string;
+  padColor: string;
+  material: string;
+}
 
 export interface RobotSpecs {
   type: "robot";
@@ -32,7 +47,7 @@ export interface BracketSpecs {
   material: string;
 }
 
-export type CADSpecs = RobotSpecs | FlangeSpecs | BracketSpecs;
+export type CADSpecs = BarrelSpecs | RobotSpecs | FlangeSpecs | BracketSpecs;
 
 export interface SketchInputState {
   dataUrl: string | null;
@@ -50,6 +65,14 @@ export interface PrintTelemetry {
   printAdvisory: string;
 }
 
+export interface CADComponentInfo {
+  id: string;
+  name: string;
+  colorTag: string;
+  colorHex: string;
+  printNote: string;
+}
+
 export interface FeedbackEntry {
   id: string;
   createdAt: string;
@@ -65,6 +88,20 @@ export interface FeedbackEntry {
 }
 
 export const PRESET_SPECS: Record<PartType, CADSpecs> = {
+  barrel: {
+    type: "barrel",
+    length: 52,
+    width: 30,
+    height: 25,
+    baseHeight: 3.8,
+    padThickness: 3.0,
+    rungCount: 3,
+    snapClearance: 0.2,
+    keyholeDiameter: 4.2,
+    chassisColor: "#b4692e",
+    padColor: "#181b20",
+    material: "PLA / PETG (Non-AMS)",
+  },
   robot: {
     type: "robot",
     headScale: 1.0,

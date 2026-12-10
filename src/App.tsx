@@ -8,9 +8,11 @@ import {
   FileText,
   KeyRound,
   MessageSquare,
+  Package,
   WifiOff,
 } from "lucide-react";
 import {
+  CADComponentInfo,
   CADSpecs,
   EngineMode,
   FeedbackEntry,
@@ -19,8 +21,15 @@ import {
   PrintTelemetry,
   SketchInputState,
 } from "./types/cad";
-import { formatSpecsToCode, parseCodeToSpecs, parsePromptLocally } from "./utils/cadParser";
-import { downloadStepFile } from "./utils/stepExporter";
+import {
+  formatSpecsToCode,
+  getEditorFileName,
+  parseCodeToSpecs,
+  parsePromptLocally,
+} from "./utils/cadParser";
+import { downloadOpenScadSource } from "./utils/scadExporter";
+import { downloadFreeCadMacro } from "./utils/freecadExporter";
+import { downloadCadQuerySource } from "./utils/cadqueryExporter";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { CadViewport, CadViewportHandle } from "./components/CadViewport";
 import { SketchDropZone } from "./components/SketchDropZone";
@@ -30,21 +39,22 @@ import { FeedbackModal } from "./components/FeedbackModal";
 import { PWAInstallButton } from "./components/PWAInstallButton";
 import { ProLicenseModal, isValidProKey } from "./components/ProLicenseModal";
 import { TransferGuideModal } from "./components/TransferGuideModal";
+import { ExportPackageModal } from "./components/ExportPackageModal";
 
 const FEEDBACK_STORAGE_KEY = "yantra_scan3d_feedback_v1";
 const PRO_KEY_STORAGE = "yantra_pro_license_key";
 const RESEARCH_OPTIN_STORAGE = "yantra_research_optin_v1";
 
-const INITIAL_SPECS: CADSpecs = PRESET_SPECS.robot;
+const INITIAL_SPECS: CADSpecs = PRESET_SPECS.barrel;
 
 const INITIAL_TELEMETRY: PrintTelemetry = {
-  partName: "Vasuki-Bot MK1",
-  specSummary: "Arm Tilt 25° · Head 1.00x · Antenna 12mm",
-  boundingMm: { x: 46, y: 83, z: 24 },
-  volumeCm3: 27.5,
-  weightGrams: 17,
-  estimatedMinutes: 40,
-  printAdvisory: "Print upright with brim · 0.2mm layer height recommended",
+  partName: "Pilates Barrel Keychain",
+  specSummary: "52×30×25 mm · 3 Rungs · 0.20 mm Snap Fit",
+  boundingMm: { x: 52, y: 25, z: 30 },
+  volumeCm3: 11.4,
+  weightGrams: 14,
+  estimatedMinutes: 34,
+  printAdvisory: "Bambu A1 0.4mm · Non-AMS 5-part snap-fit (0.20mm clearance) · Minimal/zero supports",
 };
 
 function loadSavedFeedback(): FeedbackEntry[] {
@@ -72,7 +82,7 @@ export default function App() {
 
   const [specs, setSpecs] = useState<CADSpecs>(INITIAL_SPECS);
   const [codeText, setCodeText] = useState<string>(() =>
-    formatSpecsToCode(INITIAL_SPECS, "Vasuki-Bot MK1 Flagship Demo")
+    formatSpecsToCode(INITIAL_SPECS, "Pilates Barrel Keychain · Bambu Lab A1 (52×30×25 mm)")
   );
   const [syntaxError, setSyntaxError] = useState<string | null>(null);
   const [showQuickSliders, setShowQuickSliders] = useState(true);
@@ -80,11 +90,12 @@ export default function App() {
   const [engineMode, setEngineMode] = useState<EngineMode>("local");
   const [sketch, setSketch] = useState<SketchInputState>({
     dataUrl: null,
-    label: "Preset: manual_toy_robot_v1.png",
+    label: "Preset: pilates_barrel_keychain_v1.png",
     source: "preset",
   });
 
   const [telemetry, setTelemetry] = useState<PrintTelemetry>(INITIAL_TELEMETRY);
+  const [components, setComponents] = useState<CADComponentInfo[]>([]);
   const [prompt, setPrompt] = useState("");
   const [isSynthesizing, setIsSynthesizing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -99,6 +110,7 @@ export default function App() {
 
   const [donateResearch, setDonateResearch] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
+  const [exportPackOpen, setExportPackOpen] = useState(false);
 
   // Check for automated post-payment ?license=VASUKI-PRO-XXXX URL redirect
   useEffect(() => {
@@ -199,6 +211,7 @@ export default function App() {
   const handleSelectPreset = (type: PartType) => {
     const preset = PRESET_SPECS[type];
     const presetNames: Record<PartType, string> = {
+      barrel: "Preset: pilates_barrel_keychain_v1.png",
       robot: "Preset: manual_toy_robot_v1.png",
       flange: "Preset: manual_pipe_flange.png",
       bracket: "Preset: manual_mounting_bracket.png",
@@ -327,8 +340,21 @@ export default function App() {
   };
 
   const handleExportSTEP = () => {
-    downloadStepFile(specs, telemetry);
-    setStatusMessage("Exported ISO-10303-21 .STEP CAD assembly.");
+    viewportRef.current?.exportAssemblySTEP();
+    setStatusMessage("Exported ISO-10303-21 multi-body .STEP CAD assembly.");
+  };
+
+  const handleExportCadJs = () => {
+    const blob = new Blob([codeText], { type: "text/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = getEditorFileName(specs.type);
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatusMessage(`Exported editable script (${getEditorFileName(specs.type)}).`);
   };
 
   return (
@@ -470,6 +496,15 @@ export default function App() {
 
               <button
                 type="button"
+                onClick={() => setExportPackOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-amber-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Package className="w-3.5 h-3.5 text-amber-300" />
+                <span>CAD Pack</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => viewportRef.current?.exportSTL(true)}
                 className="flex items-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-3 py-1.5 min-h-[36px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
@@ -511,10 +546,12 @@ export default function App() {
                 specs={specs}
                 telemetry={telemetry}
                 onTelemetryChange={setTelemetry}
+                onComponentsChange={setComponents}
                 onAfterPrintDispatch={() =>
                   setStatusMessage("STL exported. Log your slicer or print test in Feedback.")
                 }
                 onOpenTransferGuide={() => setTransferOpen(true)}
+                onOpenExportPack={() => setExportPackOpen(true)}
               />
             </section>
           </main>
@@ -607,6 +644,45 @@ export default function App() {
       <TransferGuideModal
         isOpen={transferOpen}
         onClose={() => setTransferOpen(false)}
+      />
+
+      {/* Multi-Body CAD & 3D Print Export Package (.STL, .STEP, .scad, .cad.js) */}
+      <ExportPackageModal
+        isOpen={exportPackOpen}
+        specs={specs}
+        telemetry={telemetry}
+        components={components}
+        onClose={() => setExportPackOpen(false)}
+        onExportAssemblySTL={() => {
+          viewportRef.current?.exportSTL(true);
+          setStatusMessage("Exported complete assembled .STL file.");
+        }}
+        onExportComponentSTL={(componentId) => {
+          viewportRef.current?.exportComponentSTL(componentId);
+          setStatusMessage(`Exported ${componentId}.stl.`);
+        }}
+        onExportAllComponentSTLs={() => {
+          viewportRef.current?.exportAllComponentSTLs();
+          setStatusMessage(`Exporting ${components.length} color-separated .STL files.`);
+        }}
+        onExportAssemblySTEP={handleExportSTEP}
+        onExportComponentSTEP={(componentId) => {
+          viewportRef.current?.exportComponentSTEP(componentId);
+          setStatusMessage(`Exported ${componentId}.step.`);
+        }}
+        onExportFreeCAD={() => {
+          downloadFreeCadMacro(specs);
+          setStatusMessage(`Exported FreeCAD parametric macro (yantra_scan3d_${specs.type}.FCMacro).`);
+        }}
+        onExportCadQuery={() => {
+          downloadCadQuerySource(specs);
+          setStatusMessage(`Exported CadQuery / TextoCAD source (yantra_scan3d_${specs.type}_cadquery.py).`);
+        }}
+        onExportSCAD={() => {
+          downloadOpenScadSource(specs);
+          setStatusMessage(`Exported native OpenSCAD source (yantra_scan3d_${specs.type}.scad).`);
+        }}
+        onExportCadJs={handleExportCadJs}
       />
     </div>
   );

@@ -10,12 +10,17 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
-import { Camera, ChevronDown, ChevronUp, Layers, Printer, RotateCcw, Usb } from "lucide-react";
-import { CADSpecs, PrintTelemetry } from "../types/cad";
+import { Camera, ChevronDown, ChevronUp, Layers, Package, Printer, RotateCcw, Usb } from "lucide-react";
+import { CADComponentInfo, CADSpecs, PrintTelemetry } from "../types/cad";
 import { buildCADAssembly, disposeObject3D } from "../three/cadModels";
+import { downloadComponentStepFile, downloadStepFile } from "../utils/stepExporter";
 
 export interface CadViewportHandle {
   exportSTL: (explodeReset?: boolean) => void;
+  exportComponentSTL: (componentId: string) => void;
+  exportAllComponentSTLs: () => void;
+  exportAssemblySTEP: () => void;
+  exportComponentSTEP: (componentId: string) => void;
   resetCamera: () => void;
 }
 
@@ -23,13 +28,23 @@ interface CadViewportProps {
   specs: CADSpecs;
   telemetry: PrintTelemetry;
   onTelemetryChange: (telemetry: PrintTelemetry) => void;
+  onComponentsChange?: (components: CADComponentInfo[]) => void;
   onAfterPrintDispatch?: () => void;
   onOpenTransferGuide?: () => void;
+  onOpenExportPack?: () => void;
 }
 
 export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
   function CadViewport(
-    { specs, telemetry, onTelemetryChange, onAfterPrintDispatch, onOpenTransferGuide },
+    {
+      specs,
+      telemetry,
+      onTelemetryChange,
+      onComponentsChange,
+      onAfterPrintDispatch,
+      onOpenTransferGuide,
+      onOpenExportPack,
+    },
     ref
   ) {
     const mountRef = useRef<HTMLDivElement | null>(null);
@@ -53,6 +68,21 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
       setPrintState("idle");
     }, [specs]);
 
+    const exportSingleObjectSTL = useCallback((targetObj: THREE.Object3D, filename: string) => {
+      const exporter = new STLExporter();
+      const dataView = exporter.parse(targetObj, { binary: true });
+      const bytes = new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength);
+      const blob = new Blob([bytes], { type: "model/stl" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, []);
+
     const exportSTLFile = useCallback(
       (resetExplodeForExport = true) => {
         let exportGroup = assemblyGroupRef.current;
@@ -65,26 +95,54 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
         }
 
         if (!exportGroup) return;
-
-        const exporter = new STLExporter();
-        const dataView = exporter.parse(exportGroup, { binary: true });
-        const bytes = new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength);
-        const blob = new Blob([bytes], { type: "model/stl" });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = `yantra_scan3d_${specsRef.current.type}.stl`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        exportSingleObjectSTL(exportGroup, `yantra_scan3d_${specsRef.current.type}_assembly.stl`);
 
         if (tempBuilt && exportGroup) {
           disposeObject3D(exportGroup);
         }
       },
-      [explode]
+      [explode, exportSingleObjectSTL]
     );
+
+    const exportComponentSTL = useCallback(
+      (componentId: string) => {
+        const clean = buildCADAssembly(specsRef.current, { wireframe: false, explode: 0 });
+        const target = clean.group.getObjectByName(componentId);
+        if (target) {
+          exportSingleObjectSTL(target, `${componentId}.stl`);
+        }
+        disposeObject3D(clean.group);
+      },
+      [exportSingleObjectSTL]
+    );
+
+    const exportAllComponentSTLs = useCallback(() => {
+      const clean = buildCADAssembly(specsRef.current, { wireframe: false, explode: 0 });
+      const targets = clean.group.children.filter((c) => Boolean(c.name));
+      targets.forEach((child, idx) => {
+        window.setTimeout(() => {
+          exportSingleObjectSTL(child, `${child.name}.stl`);
+          if (idx === targets.length - 1) {
+            disposeObject3D(clean.group);
+          }
+        }, idx * 140);
+      });
+      if (targets.length === 0) {
+        disposeObject3D(clean.group);
+      }
+    }, [exportSingleObjectSTL]);
+
+    const exportAssemblySTEP = useCallback(() => {
+      const clean = buildCADAssembly(specsRef.current, { wireframe: false, explode: 0 });
+      downloadStepFile(specsRef.current, clean.telemetry, clean.group);
+      disposeObject3D(clean.group);
+    }, []);
+
+    const exportComponentSTEP = useCallback((componentId: string) => {
+      const clean = buildCADAssembly(specsRef.current, { wireframe: false, explode: 0 });
+      downloadComponentStepFile(componentId, specsRef.current, clean.telemetry, clean.group);
+      disposeObject3D(clean.group);
+    }, []);
 
     const resetCameraView = useCallback(() => {
       const camera = cameraRef.current;
@@ -116,9 +174,20 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
       ref,
       () => ({
         exportSTL: exportSTLFile,
+        exportComponentSTL,
+        exportAllComponentSTLs,
+        exportAssemblySTEP,
+        exportComponentSTEP,
         resetCamera: resetCameraView,
       }),
-      [exportSTLFile, resetCameraView]
+      [
+        exportSTLFile,
+        exportComponentSTL,
+        exportAllComponentSTLs,
+        exportAssemblySTEP,
+        exportComponentSTEP,
+        resetCameraView,
+      ]
     );
 
     // Initialize WebGL Scene once
@@ -363,8 +432,9 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
       }
 
       onTelemetryChange(built.telemetry);
+      onComponentsChange?.(built.components);
       requestRenderRef.current();
-    }, [specs, wireframe, explode, onTelemetryChange]);
+    }, [specs, wireframe, explode, onTelemetryChange, onComponentsChange]);
 
     const handleSliceAndPrint = () => {
       if (printState === "slicing") return;
@@ -503,6 +573,17 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {onOpenExportPack && (
+              <button
+                type="button"
+                onClick={onOpenExportPack}
+                className="flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 min-h-[36px] text-xs font-medium text-amber-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Package className="w-3.5 h-3.5 text-amber-300" />
+                <span>Parts &amp; .STEP</span>
+              </button>
+            )}
+
             {onOpenTransferGuide && (
               <button
                 type="button"

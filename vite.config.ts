@@ -4,8 +4,13 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+const base = process.env.GITHUB_PAGES === 'true' ? '/Yantra-Scan3D-IDE/' : '/';
 
-export default defineConfig(() => {
+export default defineConfig(() => ({
+  base,
+  // keep the existing plugins and other config here
+}));
+
   return {
     plugins: [
       react(),

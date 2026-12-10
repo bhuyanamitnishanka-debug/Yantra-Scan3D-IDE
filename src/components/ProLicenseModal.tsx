@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Check, KeyRound, ShieldCheck, X } from "lucide-react";
+import { Check, ExternalLink, Globe, IndianRupee, KeyRound, ShieldCheck, X } from "lucide-react";
 
 interface ProLicenseModalProps {
   isOpen: boolean;
@@ -14,7 +14,7 @@ export function isValidProKey(rawKey: string): boolean {
   const normalized = rawKey.trim().toUpperCase();
   return (
     (normalized.startsWith("VASUKI-PRO-") || normalized.startsWith("YANTRA-PRO-")) &&
-    normalized.length >= 15
+    normalized.length >= 13
   );
 }
 
@@ -57,13 +57,18 @@ export function ProLicenseModal({
       aria-modal="true"
       aria-labelledby="pro-license-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#101620] shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <KeyRound className="w-4 h-4 text-amber-400" />
-            <h2 id="pro-license-title" className="font-display text-base font-semibold text-white">
-              Yantra-Scan3D Pro Core
-            </h2>
+      <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-[#101620] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+              Commercial &amp; Workshop Edition
+            </div>
+            <div className="flex items-center gap-2 mt-0.5">
+              <KeyRound className="w-4 h-4 text-amber-400" />
+              <h2 id="pro-license-title" className="font-display text-base font-semibold text-white">
+                Yantra-Scan3D Pro License
+              </h2>
+            </div>
           </div>
           <button
             type="button"
@@ -75,28 +80,66 @@ export function ProLicenseModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
-          <div className="rounded-xl border border-white/10 bg-[#0b1017] p-3.5 text-xs text-slate-300 space-y-2">
-            <div className="font-semibold text-white">Open-Core Promise</div>
+        <div className="p-5 space-y-4 overflow-y-auto">
+          <div className="rounded-xl border border-white/10 bg-[#0b1017] p-3.5 text-xs text-slate-300 space-y-2.5">
             <p className="text-slate-400 leading-relaxed">
-              Sketch capture, Local Engine, Gemini Vision synthesis, and universal .STL export remain
-              100% free in Open Beta. Pro unlocks commercial print-shop workflows:
+              Free Open Beta stays free forever. Upgrade for commercial print shops, Fiverr CAD
+              fulfillment, and parametric production exports:
             </p>
-            <ul className="space-y-1 text-slate-300">
+            <ul className="space-y-1.5 text-slate-300">
               <li className="flex items-center gap-2">
-                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Solid ISO-10303-21 .STEP CAD export for Fusion 360 &amp; SolidWorks</span>
+                <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Solid ISO-10303-21 .STEP export (Fusion 360 / SolidWorks)</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Commercial fab-lab &amp; batch production clearance</span>
+                <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Commercial manufacturing rights for 3D print shops</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Priority Vasuki-Indicus AI workflows &amp; support</span>
               </li>
             </ul>
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+              <span className="text-slate-400">Lifetime Workshop License</span>
+              <span className="font-mono font-semibold text-amber-300 tabular-nums">
+                $99 USD / ₹4,999 INR
+              </span>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3">
+          {/* Dual Checkout Gateways */}
+          <div className="space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <a
+                href="https://www.lemonsqueezy.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs py-2.5 px-3 min-h-[40px] transition-colors whitespace-nowrap"
+              >
+                <Globe className="w-3.5 h-3.5 shrink-0" />
+                <span>Global Checkout ($99)</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+              <a
+                href="https://razorpay.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-2.5 px-3 min-h-[40px] transition-colors whitespace-nowrap"
+              >
+                <IndianRupee className="w-3.5 h-3.5 shrink-0" />
+                <span>India UPI / Card (₹4,999)</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+            </div>
+            <p className="text-[11px] text-center text-slate-400">
+              Supports automated email &amp; <span className="font-mono text-slate-300">?license=...</span> redirect unlock after checkout.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3 pt-3 border-t border-white/10">
             <label className="flex flex-col gap-1.5 text-xs text-slate-300">
-              <span>Pro License Key (stored locally in browser)</span>
+              <span>Activate Existing License Key</span>
               <input
                 type="text"
                 value={inputKey}
@@ -105,7 +148,7 @@ export function ProLicenseModal({
                   setError(null);
                 }}
                 placeholder="VASUKI-PRO-2026"
-                className="rounded-lg bg-[#0b1017] border border-white/15 px-3 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                className="rounded-lg bg-[#0b1017] border border-white/15 px-3 py-2.5 font-mono text-xs text-white uppercase placeholder-slate-500 focus:outline-none focus:border-amber-400"
               />
             </label>
 
@@ -141,10 +184,10 @@ export function ProLicenseModal({
               )}
               <button
                 type="submit"
-                className="flex items-center gap-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs px-4 py-2 min-h-[38px] transition-colors"
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2 min-h-[38px] transition-colors"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{isProUnlocked ? "Update Pro Key" : "Unlock .STEP Export"}</span>
+                <span>{isProUnlocked ? "Update Pro Key" : "Activate Pro"}</span>
               </button>
             </div>
           </form>

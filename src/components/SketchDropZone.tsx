@@ -6,6 +6,8 @@ interface SketchDropZoneProps {
   activeType: PartType;
   sketch: SketchInputState;
   engineMode: EngineMode;
+  donateResearch: boolean;
+  onToggleDonateResearch: (next: boolean) => void;
   onSelectPreset: (type: PartType) => void;
   onImageFile: (file: File, source: "upload" | "paste") => void;
 }
@@ -45,6 +47,8 @@ export function SketchDropZone({
   activeType,
   sketch,
   engineMode,
+  donateResearch,
+  onToggleDonateResearch,
   onSelectPreset,
   onImageFile,
 }: SketchDropZoneProps) {
@@ -171,6 +175,24 @@ export function SketchDropZone({
               <span>Bracket</span>
             </button>
           </div>
+        </div>
+
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="mt-2 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+        >
+          <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={donateResearch}
+              onChange={(e) => onToggleDonateResearch(e.target.checked)}
+              className="accent-cyan-400 rounded cursor-pointer"
+            />
+            <span>Opt-in: Save anonymized sketch + CAD specs for Vasuki-Indicus training</span>
+          </label>
+          <span className={donateResearch ? "text-cyan-300 font-medium" : "text-slate-400"}>
+            {donateResearch ? "Opt-In Queued Locally" : "Private · Local Only"}
+          </span>
         </div>
       </div>
 

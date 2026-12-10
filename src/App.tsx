@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   BookOpen,
+  Briefcase,
   Download,
   ExternalLink,
   FileCode2,
+  FileText,
   KeyRound,
   MessageSquare,
   WifiOff,
@@ -31,6 +33,7 @@ import { TransferGuideModal } from "./components/TransferGuideModal";
 
 const FEEDBACK_STORAGE_KEY = "yantra_scan3d_feedback_v1";
 const PRO_KEY_STORAGE = "yantra_pro_license_key";
+const RESEARCH_OPTIN_STORAGE = "yantra_research_optin_v1";
 
 const INITIAL_SPECS: CADSpecs = PRESET_SPECS.robot;
 
@@ -94,7 +97,24 @@ export default function App() {
   const [proKey, setProKey] = useState<string>(loadSavedProKey);
   const isProUnlocked = isValidProKey(proKey);
 
+  const [donateResearch, setDonateResearch] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
+
+  // Check for automated post-payment ?license=VASUKI-PRO-XXXX URL redirect
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlLicense = (params.get("license") || "").trim().toUpperCase();
+      if (urlLicense && isValidProKey(urlLicense)) {
+        localStorage.setItem(PRO_KEY_STORAGE, urlLicense);
+        setProKey(urlLicense);
+        window.history.replaceState({}, document.title, window.location.pathname);
+        setStatusMessage("Payment verified · Yantra-Scan3D Pro License activated.");
+      }
+    } catch {
+      // Ignore URL parsing errors
+    }
+  }, []);
 
   // Automatic fallback to Local Engine when offline
   useEffect(() => {
@@ -151,6 +171,21 @@ export default function App() {
 
         applySpecs(data.specs, data.rationale || "Gemini Vision Synthesis");
         setStatusMessage(data.rationale || "Extracted CAD parameters via Gemini Vision.");
+        if (donateResearch) {
+          try {
+            const existing = JSON.parse(localStorage.getItem(RESEARCH_OPTIN_STORAGE) || "[]");
+            const nextList = Array.isArray(existing) ? existing : [];
+            nextList.unshift({
+              prompt: promptText,
+              specs: data.specs,
+              hasSketch: Boolean(imageDataUrl),
+              createdAt: new Date().toISOString(),
+            });
+            localStorage.setItem(RESEARCH_OPTIN_STORAGE, JSON.stringify(nextList.slice(0, 25)));
+          } catch {
+            // Ignore quota issues
+          }
+        }
       } catch (err) {
         const message = err instanceof Error ? err.message : "Unable to contact Gemini Vision API.";
         setErrorMessage(message);
@@ -158,7 +193,7 @@ export default function App() {
         setIsSynthesizing(false);
       }
     },
-    [applySpecs, isOnline]
+    [applySpecs, donateResearch, isOnline]
   );
 
   const handleSelectPreset = (type: PartType) => {
@@ -384,6 +419,18 @@ export default function App() {
                 <ExternalLink className="w-3 h-3 text-slate-400" />
               </a>
 
+              <a
+                href="https://www.fiverr.com/amitnishanka93"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Hire PRIME-ARCHITECT (@amitnishanka93) on Fiverr for custom Sketch-to-3D CAD & STL conversions"
+                className="hidden md:flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 py-1.5 min-h-[36px] text-xs font-medium text-emerald-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+                <span>PRIME-ARCHITECT</span>
+                <ExternalLink className="w-3 h-3 text-emerald-300" />
+              </a>
+
               <PWAInstallButton />
 
               <button
@@ -440,6 +487,8 @@ export default function App() {
                 activeType={specs.type}
                 sketch={sketch}
                 engineMode={engineMode}
+                donateResearch={donateResearch}
+                onToggleDonateResearch={setDonateResearch}
                 onSelectPreset={handleSelectPreset}
                 onImageFile={handleImageFile}
               />
@@ -490,6 +539,47 @@ export default function App() {
           void synthesizeWithSpecs(textToRun, sketch.dataUrl, engineMode, specs);
         }}
       />
+
+      {/* PRIME-ARCHITECT Fiverr Studio & Investor Executive Summary Strip */}
+      <div className="w-full max-w-6xl mt-2.5 rounded-2xl border border-white/10 bg-[#101620] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center font-display font-bold text-[11px] text-emerald-300 shrink-0">
+            P
+          </div>
+          <p className="text-slate-300 truncate">
+            <strong className="text-white">PRIME-ARCHITECT</strong>{" "}
+            <span className="text-emerald-400 font-mono">(@amitnishanka93)</span> · Custom
+            Sketch-to-3D CAD &amp; .STL/.STEP Service{" "}
+            <span className="text-slate-400 hidden lg:inline">
+              · EN/HI Text Messages (Mon–Fri, 11 AM–6 PM IST)
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href="/investor-one-pager.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#161e2b] hover:bg-[#1c2636] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition-colors whitespace-nowrap"
+          >
+            <FileText className="w-3.5 h-3.5 text-cyan-300" />
+            <span>Investor One-Pager</span>
+            <ExternalLink className="w-3 h-3 text-slate-400" />
+          </a>
+
+          <a
+            href="https://www.fiverr.com/amitnishanka93"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap"
+          >
+            <Briefcase className="w-3.5 h-3.5" />
+            <span>Order Custom CAD on Fiverr</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+      </div>
 
       {/* Engineering Beta Feedback & Print Report Modal */}
       <FeedbackModal

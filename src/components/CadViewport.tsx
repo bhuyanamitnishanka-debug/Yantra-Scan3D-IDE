@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
-import { ChevronDown, ChevronUp, Layers, Printer, RotateCcw, Usb } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, Layers, Printer, RotateCcw, Usb } from "lucide-react";
 import { CADSpecs, PrintTelemetry } from "../types/cad";
 import { buildCADAssembly, disposeObject3D } from "../three/cadModels";
 
@@ -95,6 +95,21 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
       controls.target.set(0, ty, 0);
       controls.update();
       requestRenderRef.current();
+    }, []);
+
+    const captureSnapshotPNG = useCallback(() => {
+      const renderer = rendererRef.current;
+      const scene = sceneRef.current;
+      const camera = cameraRef.current;
+      if (!renderer || !scene || !camera) return;
+      renderer.render(scene, camera);
+      const dataUrl = renderer.domElement.toDataURL("image/png");
+      const anchor = document.createElement("a");
+      anchor.href = dataUrl;
+      anchor.download = `yantra_scan3d_${specsRef.current.type}_render.png`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
     }, []);
 
     useImperativeHandle(
@@ -449,6 +464,15 @@ export const CadViewport = forwardRef<CadViewportHandle, CadViewportProps>(
                     aria-label="Exploded view separation"
                   />
                 </label>
+
+                <button
+                  type="button"
+                  onClick={captureSnapshotPNG}
+                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Snapshot</span>
+                </button>
 
                 <button
                   type="button"

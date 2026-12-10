@@ -6,16 +6,22 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 const base = process.env.GITHUB_PAGES === 'true' ? '/Yantra-Scan3D-IDE/' : '/';
 
-export default defineConfig(() => ({
-  base,
-  // keep the existing plugins and other config here
-}));
+const base = process.env.GITHUB_PAGES === 'true' ? '/Yantra-Scan3D-IDE/' : '/';
 
+export default defineConfig(() => {
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
+        // Keep the existing PWA settings here.
+      }),
+      // Keep the existing copy-unbundled-src-assets plugin here.
+    ],
+    // Keep the existing resolve and server settings here.
+  };
+});
         registerType: 'autoUpdate',
         includeAssets: ['apple-touch-icon.png', 'icon.svg'],
         manifest: {

@@ -12,14 +12,20 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
-        // Keep the existing PWA settings here.
+            VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: ['apple-touch-icon.png', 'icon.svg'],
+        manifest: {
+          id: base,
+          name: 'Yantra-Scan3D IDE',
+          short_name: 'YantraCAD',
+          // Keep the remaining manifest settings here.
+          start_url: base,
+          scope: base,
+          // Use `${base}...` for each icon src.
+        },
+        // Keep the existing workbox and devOptions settings here.
       }),
-      // Keep the existing copy-unbundled-src-assets plugin here.
-    ],
-    // Keep the existing resolve and server settings here.
-  };
-});
         registerType: 'autoUpdate',
         includeAssets: ['apple-touch-icon.png', 'icon.svg'],
         manifest: {
